@@ -72,6 +72,20 @@ class CarrinhoTests(TestCase):
         self.assertContains(response, 'R$ 80.00')
         self.assertContains(response, 'Finalizar compra')
 
+    def test_produto_de_demonstracao_sem_imagem_exibe_foto_padrao_no_carrinho(self):
+        produto = Produto.objects.create(
+            nome='Garrafa térmica inox',
+            preco=Decimal('59.90'),
+            estoque=5,
+            categoria=self.produto.categoria,
+        )
+        self.client.post(reverse('carrinho:adicionar', args=[produto.pk]))
+
+        response = self.client.get(reverse('carrinho:detalhe'))
+
+        self.assertContains(response, 'catalogo/products/garrafa-termica.jpg')
+        self.assertNotContains(response, 'Sem imagem')
+
     def test_remove_produto_do_carrinho(self):
         self.client.post(reverse('carrinho:adicionar', args=[self.produto.pk]))
 
