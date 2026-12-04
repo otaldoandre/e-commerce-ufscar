@@ -1,5 +1,3 @@
-from decimal import Decimal
-
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -9,6 +7,7 @@ from django.views.decorators.http import require_http_methods
 from catalogo.models import Produto
 from carrinho.cart import CART_SESSION_KEY, get_cart, get_cart_items
 from clientes.models import Cliente
+from clientes.fidelidade import calcular_fidelidade
 
 from .forms import AcompanhamentoPedidoForm, FinalizacaoPedidoForm
 from .models import ItemPedido, Pedido
@@ -88,10 +87,10 @@ def finalizar_pedido(request):
             start=0,
         )
         cliente = Cliente.objects.select_for_update().get(pk=cliente.pk)
-        pontos_resgatados = 0
-        if cliente is not None and cliente.pontos_fidelidade >= 100:
-            total_pedido = max(total_pedido - Decimal('10.00'), Decimal('0.00'))
-            pontos_resgatados = 100
+        total_pedido, pontos_atualizados = calcular_fidelidade(
+            total_pedido,
+            cliente.pontos_fidelidade,
+        )
         resultado_pagamento = autorizar_pagamento(
             form.cleaned_data['forma_pagamento'],
             total_pedido,
@@ -114,11 +113,7 @@ def finalizar_pedido(request):
             status_pagamento=Pedido.StatusPagamento.AUTORIZADO,
             cliente=cliente,
         )
-        cliente.pontos_fidelidade = (
-            cliente.pontos_fidelidade
-            - pontos_resgatados
-            + int(total_pedido)
-        )
+        cliente.pontos_fidelidade = pontos_atualizados
         cliente.save(update_fields=['pontos_fidelidade', 'atualizado_em'])
         for produto in produtos:
             quantidade = quantities[produto.pk]

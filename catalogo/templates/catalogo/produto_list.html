@@ -1,4 +1,5 @@
 {% extends 'catalogo/base.html' %}
+{% load static %}
 {% block title %}Produtos{% endblock %}
 {% block content %}
 <h1>Catálogo de produtos</h1>
@@ -24,6 +25,8 @@
         <div class="product-image">
             {% if produto.imagem %}
                 <img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}">
+            {% elif produto.imagem_padrao %}
+                <img src="{% static produto.imagem_padrao %}" alt="{{ produto.nome }}">
             {% else %}
                 <span>Sem imagem</span>
             {% endif %}

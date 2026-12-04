@@ -38,6 +38,5 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: coverage run manage.py test
-      # Meta do plano: cobertura mínima de 70%.
-      # Comece com 0 e suba para 70 quando houver os primeiros testes.
-      - run: coverage report --fail-under=0
+      # Meta do projeto: cobertura mínima de 70% nos módulos desenvolvidos.
+      - run: coverage report --fail-under=70

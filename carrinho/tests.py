@@ -1,9 +1,32 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.contrib.sessions.backends.base import SessionBase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 from catalogo.models import Categoria, Produto
+from .cart import add_product, get_cart
+
+
+class CarrinhoUnitTests(SimpleTestCase):
+    def test_get_cart_retorna_carrinho_vazio_quando_nao_existe_na_sessao(self):
+        self.assertEqual(get_cart({}), {})
+
+    def test_add_product_adiciona_produto_e_marca_sessao_como_modificada(self):
+        session = SessionBase()
+
+        add_product(session, 42)
+
+        self.assertEqual(session['carrinho'], {'42': 1})
+        self.assertTrue(session.modified)
+
+    def test_add_product_incrementa_quantidade_existente(self):
+        session = SessionBase()
+        session['carrinho'] = {'42': 2}
+
+        add_product(session, 42)
+
+        self.assertEqual(session['carrinho'], {'42': 3})
 
 
 class CarrinhoTests(TestCase):

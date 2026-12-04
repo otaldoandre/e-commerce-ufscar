@@ -12,6 +12,19 @@ from .forms import CategoriaForm, ProdutoForm
 from .models import Categoria, Produto
 
 
+IMAGENS_DEMONSTRACAO = {
+    'Caderno universitário': 'catalogo/products/caderno-universitario.jpg',
+    'Carregador USB-C': 'catalogo/products/carregador-usb-c.jpg',
+    'Fone de ouvido Bluetooth': 'catalogo/products/fone-bluetooth.jpg',
+    'Garrafa térmica inox': 'catalogo/products/garrafa-termica.jpg',
+    'Kit de canetas esferográficas': 'catalogo/products/kit-canetas.jpg',
+    'Luminária de mesa LED': 'catalogo/products/luminaria-led.jpg',
+    'Mochila para notebook': 'catalogo/products/mochila-notebook.jpg',
+    'Organizador multiuso': 'catalogo/products/organizador-multiuso.jpg',
+    'Teclado sem fio': 'catalogo/products/teclado-sem-fio.jpg',
+}
+
+
 class ProdutoListView(ListView):
     model = Produto
     template_name = 'catalogo/produto_list.html'
@@ -46,6 +59,10 @@ class ProdutoListView(ListView):
         context = super().get_context_data(**kwargs)
         context['categorias'] = Categoria.objects.all()
         context['filtros'] = self.request.GET
+        for produto in context['produtos']:
+            produto.imagem_padrao = None
+            if not produto.imagem:
+                produto.imagem_padrao = IMAGENS_DEMONSTRACAO.get(produto.nome)
         return context
 
 
