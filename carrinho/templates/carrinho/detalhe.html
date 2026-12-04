@@ -1,4 +1,5 @@
 {% extends 'catalogo/base.html' %}
+{% load static %}
 {% block title %}Carrinho{% endblock %}
 {% block content %}
 <h1>Meu carrinho</h1>
@@ -8,7 +9,7 @@
     {% for item in itens %}
         <article class="cart-item">
             <div class="cart-item-image">
-                {% if item.produto.imagem %}<img src="{{ item.produto.imagem.url }}" alt="{{ item.produto.nome }}">{% else %}<span>Sem imagem</span>{% endif %}
+                {% if item.produto.imagem %}<img src="{{ item.produto.imagem.url }}" alt="{{ item.produto.nome }}">{% elif item.produto.imagem_padrao %}<img src="{% static item.produto.imagem_padrao %}" alt="{{ item.produto.nome }}">{% else %}<span>Sem imagem</span>{% endif %}
             </div>
             <div class="cart-item-info">
                 <h2>{{ item.produto.nome }}</h2>
