@@ -91,10 +91,14 @@ troque `DB_PORT` no `.env` (por exemplo, para 5433) antes do `docker compose up`
 
 ```bash
 python manage.py test
-coverage run manage.py test && coverage report   # com cobertura
+python -m coverage run manage.py test
+python -m coverage report --fail-under=70
 ```
 
-Meta de qualidade do plano: cobertura mínima de 70% nos módulos desenvolvidos.
+Os testes com `SimpleTestCase` verificam regras isoladas, como carrinho,
+fidelidade e autorização simulada de pagamento. Os testes com `TestCase`
+validam os fluxos integrados com banco de dados e requisições HTTP. O CI reprova
+execuções com cobertura abaixo de 70% nos módulos desenvolvidos.
 
 ## Fluxo de trabalho em equipe
 

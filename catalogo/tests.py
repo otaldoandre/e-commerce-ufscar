@@ -153,6 +153,23 @@ class CatalogoTests(TestCase):
         self.assertContains(response, self.produto.nome)
         self.assertContains(response, self.categoria.nome)
 
+    def test_produto_de_demonstracao_sem_imagem_exibe_foto_padrao(self):
+        Produto.objects.create(
+            nome='Caderno universitário',
+            descricao='Caderno de demonstração',
+            preco=Decimal('32.90'),
+            estoque=10,
+            categoria=self.categoria,
+        )
+
+        response = self.client.get(reverse('catalogo:produto_lista'))
+
+        self.assertContains(
+            response,
+            'catalogo/products/caderno-universitario.jpg',
+        )
+        self.assertContains(response, 'alt="Caderno universitário"')
+
     def test_interface_de_categorias_exibe_acoes(self):
         response = self.client.get(reverse('catalogo:categoria_lista'))
         self.assertContains(response, 'Nova categoria')

@@ -1,13 +1,46 @@
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 from catalogo.models import Categoria, Produto
 from clientes.models import Cliente
 
 from .models import ItemPedido, Pedido
+from .pagamentos import autorizar_pagamento
+
+
+class AutorizacaoPagamentoUnitTests(SimpleTestCase):
+    def test_autoriza_todas_as_formas_validas_para_valor_positivo(self):
+        for forma, _ in Pedido.FormaPagamento.choices:
+            with self.subTest(forma=forma):
+                resultado = autorizar_pagamento(forma, Decimal('10.00'))
+
+                self.assertTrue(resultado.autorizado)
+
+    def test_recusa_forma_de_pagamento_invalida(self):
+        resultado = autorizar_pagamento('dinheiro', Decimal('10.00'))
+
+        self.assertFalse(resultado.autorizado)
+        self.assertEqual(
+            resultado.mensagem,
+            'A forma de pagamento selecionada é inválida.',
+        )
+
+    def test_recusa_valor_zero_ou_negativo(self):
+        for valor in (Decimal('0.00'), Decimal('-1.00')):
+            with self.subTest(valor=valor):
+                resultado = autorizar_pagamento(
+                    Pedido.FormaPagamento.PIX,
+                    valor,
+                )
+
+                self.assertFalse(resultado.autorizado)
+                self.assertEqual(
+                    resultado.mensagem,
+                    'O valor do pagamento deve ser maior que zero.',
+                )
 
 
 class FinalizacaoPedidoTests(TestCase):

@@ -1,7 +1,36 @@
-from django.test import TestCase
+from decimal import Decimal
+
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
+from .fidelidade import calcular_fidelidade
 from .models import Cliente
+
+
+class FidelidadeUnitTests(SimpleTestCase):
+    def test_sem_pontos_suficientes_nao_aplica_desconto_e_acumula_pontos(self):
+        total, pontos = calcular_fidelidade(Decimal('45.50'), 99)
+
+        self.assertEqual(total, Decimal('45.50'))
+        self.assertEqual(pontos, 144)
+
+    def test_resgata_cem_pontos_e_acumula_pontos_sobre_total_com_desconto(self):
+        total, pontos = calcular_fidelidade(Decimal('45.50'), 100)
+
+        self.assertEqual(total, Decimal('35.50'))
+        self.assertEqual(pontos, 35)
+
+    def test_resgata_apenas_um_bloco_de_cem_pontos_por_compra(self):
+        total, pontos = calcular_fidelidade(Decimal('45.50'), 250)
+
+        self.assertEqual(total, Decimal('35.50'))
+        self.assertEqual(pontos, 185)
+
+    def test_desconto_nao_reduz_total_abaixo_de_zero(self):
+        total, pontos = calcular_fidelidade(Decimal('5.00'), 100)
+
+        self.assertEqual(total, Decimal('0.00'))
+        self.assertEqual(pontos, 0)
 
 
 class CadastroClienteTests(TestCase):
